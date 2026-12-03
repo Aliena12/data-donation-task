@@ -1,37 +1,5 @@
 # PROJECT.md
 
-## Nutzung der Repo-Map
-
-Dieses Projekt ist ein pnpm-Monorepo (`pnpm-workspace.yaml`, Workspace-Glob `packages/*`).
-Die Repo-Struktur gliedert sich in drei Hauptpakete:
-
-- `packages/python/` — Python-Extraktionscode (läuft per Pyodide im Browser-Worker)
-- `packages/feldspar/` — Workflow-UI-Framework (Fork von eyra/feldspar, React + Rollup)
-- `packages/data-collector/` — Host-App / Dev-Server mit Custom-UI-Komponenten (React + Vite)
-
-Hinweis: Der `tree`-Befehl lieferte bei der letzten Ausführung einen Fehler
-(`/run: Is a directory`); die Struktur hier basiert auf den gesichteten Dateien
-(README, CHANGELOG, package.json-Dateien, pyproject.toml, scripts/, port/-Module).
-
-## Stichprobe wichtiger Dateien (package.json / README)
-
-- **Zweck:** Port — ein Data-Donation-Frontend (Fork von Feldspar), das Teilnehmende
-  durch den Prozess der Datenspende für wissenschaftliche Forschung führt
-  (Upload → Validierung → Extraktion → Consent → Donation). Wird zusammen mit der
-  Next-Plattform von Eyra genutzt.
-- **Architektur:**
-  - *Frontend:* `packages/feldspar` (UI-Framework, Rollup-Build, exportiert als
-    ESM-Bundle + `styles.css`, Peer-Dependencies React 19.2) und
-    `packages/data-collector` (Host-App, Vite 8, Tailwind CSS v4, React 19,
-    Recharts, d3-cloud für Visualisierungen).
-  - *Backend/Extraktion:* `packages/python` — Python >= 3.11, pandas ^2.3, Poetry.
-    Plattformmodule unter `port/platforms/`, generierte UI-Konfigurationen unter
-    `port/configs/`. Der Python-Code läuft per Pyodide im Browser-Worker; das
-    Wheel wird beim Build nach `packages/data-collector/public` kopiert.
-  - *Packages:* pnpm-Workspace; `@eyra/feldspar` wird von `@eyra/data-collector`
-    als Workspace-Dependency (`workspace:*`) konsumiert.
-- **Wichtigste Befehle:** siehe Abschnitt „Wichtige Befehle".
-
 ## Ziel
 
 Teilnehmenden einen sicheren, geführten Data-Donation-Flow bieten: Datei-Upload,
@@ -40,28 +8,10 @@ Review durch die Teilnehmenden (Consent-Form) und finale Spende an die
 Forschungsplattform. Forscher:innen sollen neue Plattformen mit minimalem
 Aufwand hinzufügen können (Template: `packages/python/port/platforms/example.py`).
 
-## Aktueller Status
-
-- Version v3.0.0 (2026-07-16) released; siehe `CHANGELOG.md`.
-- Plattform-Extraktion ist config-getrieben: jede Plattform hat eine
-  `configs/<platform>_config.json` (Titel, Spalten-Header, Visualisierungen),
-  generiert aus Docstring-Metadaten (`pnpm generate-config`). Nur
-  `example_config.json` ist committed; der Generator überschreibt bestehende
-  Dateien nicht.
-- `script.py` ist ein fester Orchestrator, der `port.platforms.<platform>` über
-  die Pflicht-Umgebungsvariable `VITE_PLATFORM` lädt und die Config vor dem
-  Import validiert (`validate_or_raise`).
-- Upload-Pipeline streamt `PayloadFile` end-to-end (kein Materialisieren auf
-  Disk, ADR-0026); `validate_zip` und `ZipArchiveReader` nehmen einen
-  `SeekableBinaryReader` (`archive=`-Keyword statt Pfad).
-- Unterstützte Plattformen: LinkedIn, Instagram, Facebook, YouTube, TikTok,
-  Netflix, ChatGPT, WhatsApp, X, Chrome — plus `example` als Template.
-- TikTok-TXT-Parser, `SafeData`-Helper (noch nicht von Built-in-Plattformen
-  genutzt), Extractor-Integrationstest-Framework (`tests/ddp/`, git-ignored)
-  vorhanden.
-- Playwright-e2e-Suite läuft wieder (Fixture + Spec in v3.0.0 überholt).
-
 ## Architektur
+
+pnpm-Monorepo (`pnpm-workspace.yaml`, Workspace-Glob `packages/*`) mit drei
+Hauptpaketen:
 
 ```
 packages/
@@ -78,6 +28,16 @@ packages/
   data-collector/ Host-App / Dev-Server, Vite, Tailwind v4, Custom-UI-Komponenten
 ```
 
+- *Frontend:* `packages/feldspar` (UI-Framework, Rollup-Build, exportiert als
+  ESM-Bundle + `styles.css`, Peer-Dependencies React 19.2) und
+  `packages/data-collector` (Host-App, Vite 8, Tailwind CSS v4, React 19,
+  Recharts, d3-cloud für Visualisierungen).
+- *Backend/Extraktion:* `packages/python` — Python >= 3.11, pandas ^2.3, Poetry.
+  Der Python-Code läuft per Pyodide im Browser-Worker; das Wheel wird beim
+  Build nach `packages/data-collector/public` kopiert.
+- *Packages:* `@eyra/feldspar` wird von `@eyra/data-collector` als
+  Workspace-Dependency (`workspace:*`) konsumiert.
+
 Plattform-Flow (pro Plattform, `FlowBuilder`-Subklasse):
 1. File-Prompt → Teilnehmende laden DDP-Zip hoch
 2. Validierung → DDP-Kategorie-Erkennung via `DDP_CATEGORIES`
@@ -87,8 +47,30 @@ Plattform-Flow (pro Plattform, `FlowBuilder`-Subklasse):
 5. Donation → Daten gehen an die Host-Plattform
    (Donation-Key: `{session_id}-{platform_name}`)
 
+`script.py` ist ein fester Orchestrator, der `port.platforms.<platform>` über
+die Pflicht-Umgebungsvariable `VITE_PLATFORM` lädt und die Config vor dem
+Import validiert (`validate_or_raise`).
+
 Architekturentscheidungen: `docs/decisions/` (flaches, chronologisches Format,
 verwaltet vom `adg`-Tool).
+
+## Aktueller Status
+
+- Version v3.0.0 (2026-07-16) released; siehe `CHANGELOG.md`.
+- Plattform-Extraktion ist config-getrieben: jede Plattform hat eine
+  `configs/<platform>_config.json` (Titel, Spalten-Header, Visualisierungen),
+  generiert aus Docstring-Metadaten (`pnpm generate-config`). Nur
+  `example_config.json` ist committed; der Generator überschreibt bestehende
+  Dateien nicht.
+- Upload-Pipeline streamt `PayloadFile` end-to-end (kein Materialisieren auf
+  Disk, ADR-0026); `validate_zip` und `ZipArchiveReader` nehmen einen
+  `SeekableBinaryReader` (`archive=`-Keyword statt Pfad).
+- Unterstützte Plattformen: LinkedIn, Instagram, Facebook, YouTube, TikTok,
+  Netflix, ChatGPT, WhatsApp, X, Chrome — plus `example` als Template.
+- TikTok-TXT-Parser, `SafeData`-Helper (noch nicht von Built-in-Plattformen
+  genutzt), Extractor-Integrationstest-Framework (`tests/ddp/`, git-ignored)
+  vorhanden.
+- Playwright-e2e-Suite läuft wieder (Fixture + Spec in v3.0.0 überholt).
 
 ## Konventionen
 
@@ -142,7 +124,7 @@ verwaltet vom `adg`-Tool).
 - CI typcheckt Python noch nicht (Pyright nur lokal).
 - `SafeData` ist verfügbar, aber von Built-in-Plattformen noch nicht im Einsatz.
 
-## Unbekanntes (TODO)
+## Offene Punkte (TODO)
 
 - [ ] Details zu `docs/decisions/` (ADR-Inhalt) — nur über README/CHANGELOG
   erschlossen, ADR-Dateien selbst nicht gesichtet.
@@ -153,6 +135,3 @@ verwaltet vom `adg`-Tool).
   Integrationstest explizit erwähnt).
 - [ ] Deployment-/Hosting-Setup (Next-Integration jenseits der
   README-Erwähnung).
-- [ ] Repo-Struktur via `tree` verifizieren (letzter Aufruf schlug fehl:
-  `/run: Is a directory` — vermutlich falsch aufgerufen, z. B.
-  `tree -L 3 -I 'node_modules|dist|data' --dirsfirst` ohne `/run`-Präfix).
