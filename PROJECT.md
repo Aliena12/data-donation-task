@@ -38,13 +38,20 @@ packages/
 - *Packages:* `@eyra/feldspar` wird von `@eyra/data-collector` als
   Workspace-Dependency (`workspace:*`) konsumiert.
 
-Plattform-Flow (pro Plattform, `FlowBuilder`-Subklasse):
-1. File-Prompt → Teilnehmende laden DDP-Zip hoch
-2. Validierung → DDP-Kategorie-Erkennung via `DDP_CATEGORIES`
-3. Extraktion → `ZipArchiveReader` liest Dateien aus gecachtem Archiv-Inventar;
-   config-getrieben via `table_extractor.py` (`TableConfig`, `run_extraction`)
-4. Consent → Teilnehmende prüfen extrahierte Tabellen
-5. Donation → Daten gehen an die Host-Plattform
+Plattform-Flow (pro Plattform, `FlowBuilder`-Subklasse in
+`port/helpers/flow_builder.py`):
+1. File-Prompt → Teilnehmende laden DDP-Zip hoch (`PayloadFile`, Streaming
+   via `AsyncFileAdapter`)
+2. Safety-Check → Größenprüfung über JS-Metadaten
+   (`uploads.check_payload_size`, kein Read)
+3. Validierung → DDP-Kategorie-Erkennung via `DDP_CATEGORIES`
+   (`validate.ValidateInput`); bei Invalidität Retry-Prompt
+4. Extraktion → `ZipArchiveReader` liest Dateien aus gecachtem
+   Archiv-Inventar; config-getrieben via `table_extractor.py`
+   (`TableConfig`, `run_extraction`); optionaler `variables`-Filter
+   beschränkt die Spalten des extrahierten DataFrames
+5. Consent → Teilnehmende prüfen extrahierte Tabellen
+6. Donation → Daten gehen an die Host-Plattform
    (Donation-Key: `{session_id}-{platform_name}`)
 
 `script.py` ist ein fester Orchestrator, der `port.platforms.<platform>` über
@@ -62,9 +69,15 @@ verwaltet vom `adg`-Tool).
   generiert aus Docstring-Metadaten (`pnpm generate-config`). Nur
   `example_config.json` ist committed; der Generator überschreibt bestehende
   Dateien nicht.
+- `TableConfig` unterstützt ein optionales `variables`-Liste: nur die
+  genannten Spalten landen im extrahierten DataFrame (Spalten, die nicht
+  existieren, werden still ignoriert). Relevant für die geplante Funktion
+  „Spalten aus der Consent-Tabelle löschen".
 - Upload-Pipeline streamt `PayloadFile` end-to-end (kein Materialisieren auf
   Disk, ADR-0026); `validate_zip` und `ZipArchiveReader` nehmen einen
   `SeekableBinaryReader` (`archive=`-Keyword statt Pfad).
+- `release.sh` auto-discovered Plattformen aus `configs/*_config.json`;
+  mit `VITE_PLATFORM` wird nur eine einzelne Plattform gebaut.
 - Unterstützte Plattformen: LinkedIn, Instagram, Facebook, YouTube, TikTok,
   Netflix, ChatGPT, WhatsApp, X, Chrome — plus `example` als Template.
 - TikTok-TXT-Parser, `SafeData`-Helper (noch nicht von Built-in-Plattformen
@@ -81,9 +94,11 @@ verwaltet vom `adg`-Tool).
 - **Plattformmodule:** Standard-Deklaration — Docstring-Metadaten,
   `DDP_CATEGORIES`, FlowBuilder-Subklasse mit `validate_file()` /
   `extract_data()`, `process(session_id)`. Extractor-Funktionen tragen ihre
-  Table-Config als JSON-Block (`Table config::`) im Docstring.
+  Table-Config als JSON-Block (`Table config::`) im Docstring; der
+  `EXTRACTOR_REGISTRY` mappt Config-Namen auf Funktionen.
 - **Configs:** generiert via `pnpm generate-config <platform>`, danach manuell
-  editierbar; der Generator überschreibt bestehende Dateien nicht.
+  editierbar; der Generator überschreibt bestehende Dateien nicht. Optionales
+  `variables`-Key pro Tabelle beschränkt die extrahierten Spalten.
 - **PII-Logging:** Host-sichtbare Log-Milestones nur über explizite
   `CommandSystemLog`-Yields (`ph.emit_log`); lokale Logger für Diagnostik.
   `SafeData.get_errors()` kann Datenwerte enthalten — niemals in Host-Logs
