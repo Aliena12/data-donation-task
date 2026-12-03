@@ -110,8 +110,8 @@ importers:
         specifier: ^8.5.10
         version: 8.5.19
       tailwindcss:
-        specifier: ^4.2.4
-        version: 4.3.2
+        specifier: ^4.3.5
+        version: 4.3.5
       typescript:
         specifier: ^6.0.0
         version: 6.0.3
@@ -195,8 +195,8 @@ importers:
         specifier: 2.2.4
         version: 2.2.4(rollup@4.62.2)
       tailwindcss:
-        specifier: ^4.2.4
-        version: 4.3.2
+        specifier: ^4.3.5
+        version: 4.3.5
       ts-jest:
         specifier: 29.4.11
         version: 29.4.11(@babel/core@7.29.0(supports-color@10.2.2))(@jest/transform@30.4.1(supports-color@10.2.2))(@jest/types@30.4.1)(babel-jest@30.4.1(@babel/core@7.29.0(supports-color@10.2.2))(supports-color@10.2.2))(esbuild@0.27.2)(jest-util@30.4.1)(jest@30.4.2(@types/node@26.0.1)(supports-color@10.2.2))(typescript@6.0.3)
@@ -3242,6 +3242,9 @@ packages:
 
   tailwindcss@4.3.2:
     resolution: {integrity: sha512-WtctNNSH8A9jlMIqxzuYumOHU5uGZyRv0Q5svQl+oEPy5w84YpBxdb7MdqyiSPQge5jTJ6zFQLq0PFygdccSBA==}
+
+  tailwindcss@4.3.5:
+    resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
 
   tapable@2.3.3:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
@@ -6719,6 +6722,8 @@ snapshots:
       '@pkgr/core': 0.3.6
 
   tailwindcss@4.3.2: {}
+
+  tailwindcss@4.3.5: {}
 
   tapable@2.3.3: {}
 
