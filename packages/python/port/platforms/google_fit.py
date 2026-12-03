@@ -34,7 +34,10 @@ from port.helpers.validate import StatusCode, ValidateInput
 # ---------------------------------------------------------------------------
 
 FIT_FOLDER = re.compile(r"(^|/)Google Fit/", re.IGNORECASE)
-FIT_CSV = re.compile(r"(^|/)Google Fit/[^/]+\.csv$", re.IGNORECASE)   # jede CSV im Fit-Baum
+DAILY_CSV = re.compile(
+    r"(^|/)Google Fit/(Tägliche Aktivitätswerte|Daily activity metrics)/[^/]+\.csv$",
+    re.IGNORECASE,
+)
 SESSION_JSON = re.compile(r"(^|/)Google Fit/(Alle Sitzungen|All sessions)/[^/]+\.json$", re.IGNORECASE)
 
 # Dateiname der Intraday-CSVs: "2026-10-15.csv" -> Datum aus dem Namen
@@ -167,7 +170,7 @@ def _daily_activity(reader: ZipArchiveReader, errors: Counter) -> pd.DataFrame:
     Intraday-Datei (Spalten 'Beginn'/'Ende') ist."""
     summary_frames, intraday_frames = [], []
     for member in reader.archive_members:
-        if not FIT_CSV.search(_nfc(member)):
+        if not DAILY_CSV.search(_nfc(member)):
             continue
         result = reader.csv(member)
         if not (result.found and not result.data.empty):
@@ -222,8 +225,8 @@ def _sleep(reader: ZipArchiveReader, errors: Counter) -> pd.DataFrame:
             rows.append({
                 "date": end_local.strftime("%Y-%m-%d"),  # Aufwachtag = Zuordnungstag
                 "sleep_duration_min": (end - start).total_seconds() / 60,
-                "bed_hour": start_local.hour,   # nur Stunden, keine exakten Zeiten
-                "wake_hour": end_local.hour,
+                "bed_time_min": start_local.hour * 60 + start_local.minute,   # 0–1439
+                "wake_time_min": end_local.hour * 60 + end_local.minute,      # 0–1439
             })
     if not rows:
         errors["NoSleepSessions"] += 1
@@ -231,8 +234,8 @@ def _sleep(reader: ZipArchiveReader, errors: Counter) -> pd.DataFrame:
     df = pd.DataFrame(rows)
     agg = df.groupby("date", as_index=False).agg(
         sleep_duration_min=("sleep_duration_min", "sum"),
-        bed_hour=("bed_hour", "min"),
-        wake_hour=("wake_hour", "max"),
+        bed_time_min=("bed_time_min", "min"),     # frühester Einschlafzeitpunkt
+        wake_time_min=("wake_time_min", "max"),   # spätester Aufwachzeitpunkt
     )
     return agg.sort_values("date").reset_index(drop=True)
 
