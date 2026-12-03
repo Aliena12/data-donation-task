@@ -93,3 +93,5 @@ pytests/scenarios/*PRIVATE.json
 # Config files (keep example configs)
 *_config.json
 !*example_config.json
+!packages/python/port/configs/*_config.json
+.aider*
