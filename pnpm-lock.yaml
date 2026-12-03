@@ -1859,8 +1859,8 @@ packages:
     resolution: {integrity: sha512-VqKjzBLejbSMT4IgbmVgDjpkYrNWUYJnbCGo874u7MMKIWsILRX+OpX/gTk8MqjpT1A/c6HY2dCA77ZN0lkQ2Q==}
     engines: {node: '>=12'}
 
-  d3-timer@3.0.1:
-    resolution: {integrity: sha512-ndfJ/JxxMd3nw31uyKoY2naivF+r29V+Lc0svZxe1JvvIRmi8hUsrMvdOwgS1o6uBHmiz91geQ0ylPP0aj1VUA==}
+  d3-timer@3.0.2:
+    resolution: {integrity: sha512-1Il1aliroVSErrv5aulRBxAY+7+DnaoLIWGd1C6SsBTWDeobWiP/V69vwb8vT6abR1kKwaNe1196pmaQ1fK90A==}
     engines: {node: '>=12'}
 
   debug@4.4.3:
@@ -5129,7 +5129,7 @@ snapshots:
     dependencies:
       d3-array: 3.2.4
 
-  d3-timer@3.0.1: {}
+  d3-timer@3.0.2: {}
 
   debug@4.4.3(supports-color@10.2.2):
     dependencies:
@@ -6913,7 +6913,7 @@ snapshots:
       d3-scale: 4.0.3
       d3-shape: 3.2.0
       d3-time: 3.1.0
-      d3-timer: 3.0.1
+      d3-timer: 3.0.2
 
   vite@8.1.4(@types/node@26.0.1)(esbuild@0.27.2)(jiti@2.7.0)(terser@5.43.1)(yaml@2.8.0):
     dependencies:
