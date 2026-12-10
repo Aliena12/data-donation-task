@@ -175,14 +175,7 @@ def file_stats_to_df(reader: ZipArchiveReader, errors: Counter) -> pd.DataFrame:
             "size":            {"en": "Size (bytes)",            "nl": "Grootte (bytes)"},
             "compressed_size": {"en": "Compressed size (bytes)", "nl": "Gecomprimeerde grootte (bytes)"},
             "date_modified":   {"en": "Date modified",           "nl": "Datum gewijzigd"}
-          },
-          "visualizations": [
-            {
-              "title": {"en": "File names", "nl": "Bestandsnamen"},
-              "type": "wordcloud",
-              "textColumn": "basename"
-            }
-          ]
+          }
         }
     """
     rows = []

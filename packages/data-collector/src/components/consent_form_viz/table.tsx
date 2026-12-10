@@ -67,6 +67,7 @@ export const Table = ({
   const selectedLabel = selected.size.toLocaleString(locale, { useGrouping: true })
   const selectedColumnsLabel = selectedColumns.size.toLocaleString(locale, { useGrouping: true })
   const text = useMemo(() => getTranslations(locale), [locale])
+  const columnSelectable = table.deleteOption && handleDeleteColumn != null
 
   const [tooltip, setTooltip] = useState<Tooltip>({
     show: false,
@@ -174,7 +175,7 @@ export const Table = ({
             <td key='select'>
               <CheckBox
                 id={item.id}
-                size='w-6 h-6'
+                size='w-4 h-4'
                 selected={selected.has(item.id)}
                 onSelect={() => toggleSelected(item.id)}
               />
@@ -237,23 +238,12 @@ export const Table = ({
         <div className='my-2 bg-grey6 rounded-md border-grey4 border-[0.2rem]'>
           <div className='p-3 pt-1 pb-2 max-w-full overflow-x-auto'>
             <table className='table-fixed min-w-full '>
-              <thead className=''>
-                <tr className='border-b-2 border-grey4 border-solid'>
-                  {table.deleteOption &&
-                    (
-                      <td className='w-8'>
-                        <CheckBox
-                          id='selectAll'
-                          size='w-6 h-6'
-                          selected={table.body.rows.length > 0 && selected.size === table.body.rows.length}
-                          onSelect={toggleSelectAll}
-                        />
-                      </td>
-                    )
-                  }
-                  {columnNames.map(renderHeaderCell)}
-                </tr>
-              </thead>
+                <thead className=''>
+                    <tr className='border-b-2 border-grey4 border-solid'>
+                    {table.deleteOption && <td className='w-8' />}   {/* leerer Platzhalter für Zeilen-Checkboxen */}
+                    {columnNames.map(renderHeaderCell)}
+                    </tr>
+                </thead>
               <tbody>{items.map(renderRow)}</tbody>
             </table>
           </div>
@@ -432,7 +422,7 @@ function IconButton (props: {
       }`}
       onClick={() => !disabled && props.onClick()}
     >
-      <img src={props.icon} className='w-7 h-7 ml-1 md:w-9 md:h-9 md:ml-0 -translate-x-[3px]' />
+      <img src={props.icon} className='w-4 h-4 ml-1 md:w-4 md:h-4 md:ml-0 -translate-x-[3px]' />
       {props.label}
     </div>
   )
@@ -447,8 +437,8 @@ function getTranslations (locale: string): Record<string, string> {
 }
 
 const translations = {
-  delete: new TextBundle().add('en', 'Delete').add('nl', 'Verwijder'),
-  undo: new TextBundle().add('en', 'Undo').add('nl', 'Herstel'),
-  deleteColumn: new TextBundle().add('en', 'Delete column').add('nl', 'Kolom verwijderen'),
-  undoColumn: new TextBundle().add('en', 'Undo column').add('nl', 'Kolom herstellen')
+  delete: new TextBundle().add('en', 'Delete').add('de', 'Löschen').add('nl', 'Verwijder'),
+  undo: new TextBundle().add('en', 'Undo row deletion').add('de', 'Zeilenlöschung rückgängig').add('nl', 'Rijverwijdering herstellen'),
+  deleteColumn: new TextBundle().add('en', 'Delete column').add('de', 'Spalte löschen').add('nl', 'Kolom verwijderen'),
+  undoColumn: new TextBundle().add('en', 'Undo column deletion').add('de', 'Spaltenlöschung rückgängig').add('nl', 'Kolomverwijdering herstellen')
 }

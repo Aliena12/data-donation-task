@@ -118,6 +118,7 @@ export const ConsentFormViz = (props: Props): JSX.Element => {
       annotations: [],
       originalBody: body,
       deletedRows: [],
+      deletedColumns: [],
       visualizations: tableData.visualizations,
       headers: translatedHeaders,
       folded: tableData.folded || false,
@@ -145,10 +146,19 @@ export const ConsentFormViz = (props: Props): JSX.Element => {
   }
 
 
-  function serializeTable({ id, head, body: { rows }, deletedRowCount }: TableWithContext): any {
-    const data = rows.map((row) => serializeRow(row, head))
-    return { [id]: data, "deleted row count": deletedRowCount.toString() }
+function serializeTable({ id, head, body: { rows }, deletedRowCount, deletedColumns }: TableWithContext): any {
+  const keep = head.cells
+    .map((cell, i) => (deletedColumns.includes(cell) ? -1 : i))
+    .filter((i) => i !== -1)
+  const keptHead = { cells: keep.map((i) => head.cells[i]) }
+  const keptRows = rows.map((row) => ({ ...row, cells: keep.map((i) => row.cells[i]) }))
+  const data = keptRows.map((row) => serializeRow(row, keptHead))
+  return {
+    [id]: data,
+    "deleted row count": deletedRowCount.toString(),
+    "deleted column count": deletedColumns.length.toString(),
   }
+}
 
   function serializeRow(row: PropsUITableRow, head: PropsUITableHead): any {
     const keys = head.cells.map((cell) => cell)

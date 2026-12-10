@@ -15,6 +15,9 @@ export const TableItems = ({ table, searchedTable, handleUndo, locale }: Props):
   const text = useMemo(() => getTranslations(locale), [locale])
 
   const deleted = table.deletedRowCount
+  const deletedColumns = table.deletedColumns.length
+  // im JSX, neben rowsLabel():
+  {deletedColumns > 0 ? `, ${deletedColumns} ${text.columnsDeleted}` : ''}
   const n = table.body.rows.length
   const searched = searchedTable.body.rows.length
   const total = table.originalBody.rows.length - table.deletedRowCount
