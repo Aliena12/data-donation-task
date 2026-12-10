@@ -40,11 +40,36 @@ export const TableContainer = ({ id, table, updateTable, locale }: TableContaine
     return () => clearTimeout(timer)
   }, [search, lastSearch])
 
-  const searchedTable = useMemo(() => {
-    if (searchFilterIds === undefined) return table
-    const filteredRows = table.body.rows.filter((row) => searchFilterIds.has(row.id))
-    return { ...table, body: { ...table.body, rows: filteredRows } }
-  }, [table, searchFilterIds])
+    const visibleTable = useMemo(() => {
+    if (table.deletedColumns.length === 0) return table
+    const keep = table.head.cells
+        .map((cell, i) => (table.deletedColumns.includes(cell) ? -1 : i))
+        .filter((i) => i !== -1)
+    return {
+        ...table,
+        head: { cells: keep.map((i) => table.head.cells[i]) },
+        body: { ...table.body, rows: table.body.rows.map((row) => ({ ...row, cells: keep.map((i) => row.cells[i]) })) },
+    }
+    }, [table])
+
+    const searchedTable = useMemo(() => {
+    if (searchFilterIds === undefined) return visibleTable
+    const filteredRows = visibleTable.body.rows.filter((row) => searchFilterIds.has(row.id))
+    return { ...visibleTable, body: { ...visibleTable.body, rows: filteredRows } }
+    }, [visibleTable, searchFilterIds])
+
+  const handleDeleteColumns = useCallback(
+    (columns: string[]) => {
+        if (columns.length === 0) return
+        const deletedColumns = [...table.deletedColumns, ...columns]
+        updateTable(id, { ...table, deletedColumns })
+    },
+    [id, table, updateTable]
+    )
+
+  const handleUndoColumn = useCallback(() => {
+    updateTable(id, { ...table, deletedColumns: table.deletedColumns.slice(0, -1) })
+    }, [id, table, updateTable])
 
   const handleDelete = useCallback(
     (rowIds?: string[]) => {
@@ -112,14 +137,17 @@ export const TableContainer = ({ id, table, updateTable, locale }: TableContaine
         <div key="Table" className="w-full">
           <div className="">
             <Table
-              show={show}
-              table={searchedTable}
-              search={search}
-              unfilteredRows={unfilteredRows}
-              handleDelete={handleDelete}
-              handleUndo={handleUndo}
-              locale={locale}
-            />
+                show={show}
+                table={searchedTable}
+                search={search}
+                unfilteredRows={unfilteredRows}
+                handleDelete={handleDelete}
+                handleUndo={handleUndo}
+                handleDeleteColumn={(column: string) => handleDeleteColumns([column])}
+                handleDeleteColumns={handleDeleteColumns}
+                handleUndoColumn={handleUndoColumn}
+                locale={locale}
+              />
           </div>
         </div>
         <div

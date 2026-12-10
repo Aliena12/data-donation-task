@@ -44,16 +44,6 @@
           "nl": "Datum gewijzigd"
         }
       },
-      "visualizations": [
-        {
-          "title": {
-            "en": "File names",
-            "nl": "Bestandsnamen"
-          },
-          "type": "wordcloud",
-          "textColumn": "basename"
-        }
-      ],
       "extractor": "file_stats_to_df",
       "documentation": {
         "summary": "Each row represents one file entry inside the donated zip archive, including its name, original size, compressed size, and last-modified date.",

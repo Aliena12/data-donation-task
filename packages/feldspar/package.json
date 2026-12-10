@@ -14,7 +14,7 @@
         "build:css": "cross-env NODE_ENV=production postcss ./src/framework/styles.css -o ./dist/styles.css",
         "build:ts": "rollup -c",
         "build": "pnpm run build:css && pnpm run build:ts",
-        "dev": "concurrently \"rollup -c -w\" \"tailwindcss build -i ./src/framework/styles.css -o ./dist/styles.css --watch\"",
+        "dev": "concurrently \"rollup -c -w\" \"tailwindcss -i ./src/framework/styles.css -o ./dist/styles.css --watch\"",
         "test": "jest",
         "clean": "rimraf dist node_modules"
     },
@@ -44,6 +44,7 @@
         "@rollup/plugin-terser": "1.0.2",
         "@rollup/plugin-typescript": "12.1.4",
         "@rollup/plugin-url": "8.0.2",
+        "@tailwindcss/cli": "^4.3.5",
         "@types/jest": "30.0.0",
         "@types/react": "19.3.3",
         "@types/react-dom": "19.2.3",

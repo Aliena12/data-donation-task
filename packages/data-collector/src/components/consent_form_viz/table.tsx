@@ -31,6 +31,9 @@ export interface Props {
   unfilteredRows: number
   handleDelete?: (rowIds: string[]) => void
   handleUndo?: () => void
+  handleDeleteColumn?: (column: string) => void
+  handleDeleteColumns?: (columns: string[]) => void
+  handleUndoColumn?: () => void
   pageSize?: number
 }
 
@@ -49,16 +52,22 @@ export const Table = ({
   unfilteredRows,
   handleDelete,
   handleUndo,
+  handleDeleteColumn,
+  handleDeleteColumns,
+  handleUndoColumn,
   pageSize = 7
 }: Props): JSX.Element => {
   const [page, setPage] = useState(0)
   const columnNames = table.head.cells
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [selectedColumns, setSelectedColumns] = useState<Set<string>>(new Set())
   const ref = useRef<HTMLDivElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
   const nPages = Math.ceil(table.body.rows.length / pageSize)
   const selectedLabel = selected.size.toLocaleString(locale, { useGrouping: true })
+  const selectedColumnsLabel = selectedColumns.size.toLocaleString(locale, { useGrouping: true })
   const text = useMemo(() => getTranslations(locale), [locale])
+  const columnSelectable = table.deleteOption && handleDeleteColumn != null
 
   const [tooltip, setTooltip] = useState<Tooltip>({
     show: false,
@@ -71,6 +80,7 @@ export const Table = ({
 
   useEffect(() => {
     setSelected(new Set())
+    setSelectedColumns(new Set())
     setPage((page) => Math.max(0, Math.min(page, nPages - 1)))
   }, [table, nPages])
 
@@ -113,10 +123,35 @@ export const Table = ({
   function renderHeaderCell (value: string, i: number): JSX.Element {
     // Display translated header if available, fall back to raw column name
     const displayName = table.headers?.[value] ?? value
+    const columnSelectable = table.deleteOption && handleDeleteColumn != null
     return (
       <th key={`header ${i}`}>
         <div className={`text-left ${cellClass}`}>
-          <div>{displayName}</div>
+          <div className='flex items-center gap-1'>
+            {columnSelectable &&
+              (
+                <CheckBox
+                  id={`selectColumn ${value}`}
+                  size='w-4 h-4'
+                  selected={selectedColumns.has(value)}
+                  onSelect={() => toggleColumnSelected(value)}
+                />
+              )
+            }
+            <div>{displayName}</div>
+            {columnSelectable &&
+              (
+                <button
+                  className='shrink-0 opacity-40 hover:opacity-100 transition-opacity cursor-pointer'
+                  title={`${text.deleteColumn}: ${displayName}`}
+                  aria-label={`${text.deleteColumn}: ${displayName}`}
+                  onClick={() => handleDeleteColumn?.(value)}
+                >
+                  <img src={DeleteSvg} className='w-4 h-4' />
+                </button>
+              )
+            }
+          </div>
         </div>
       </th>
     )
@@ -140,7 +175,7 @@ export const Table = ({
             <td key='select'>
               <CheckBox
                 id={item.id}
-                size='w-6 h-6'
+                size='w-4 h-4'
                 selected={selected.has(item.id)}
                 onSelect={() => toggleSelected(item.id)}
               />
@@ -174,6 +209,26 @@ export const Table = ({
     }
   }
 
+  function toggleColumnSelected (column: string): void {
+    if (selectedColumns.has(column)) {
+      selectedColumns.delete(column)
+    } else {
+      selectedColumns.add(column)
+    }
+    setSelectedColumns(new Set(selectedColumns))
+  }
+
+  function deleteSelectedColumns (): void {
+    if (selectedColumns.size === 0) return
+    const columns = Array.from(selectedColumns)
+    if (handleDeleteColumns != null) {
+      handleDeleteColumns(columns)
+    } else {
+      columns.forEach((column) => handleDeleteColumn?.(column))
+    }
+    setSelectedColumns(new Set())
+  }
+
   return (
     <div
       ref={ref}
@@ -183,42 +238,50 @@ export const Table = ({
         <div className='my-2 bg-grey6 rounded-md border-grey4 border-[0.2rem]'>
           <div className='p-3 pt-1 pb-2 max-w-full overflow-x-auto'>
             <table className='table-fixed min-w-full '>
-              <thead className=''>
-                <tr className='border-b-2 border-grey4 border-solid'>
-                  {table.deleteOption &&
-                    (
-                      <td className='w-8'>
-                        <CheckBox
-                          id='selectAll'
-                          size='w-6 h-6'
-                          selected={table.body.rows.length > 0 && selected.size === table.body.rows.length}
-                          onSelect={toggleSelectAll}
-                        />
-                      </td>
-                    )
-                  }
-                  {columnNames.map(renderHeaderCell)}
-                </tr>
-              </thead>
+                <thead className=''>
+                    <tr className='border-b-2 border-grey4 border-solid'>
+                    {table.deleteOption && <td className='w-8' />}   {/* leerer Platzhalter für Zeilen-Checkboxen */}
+                    {columnNames.map(renderHeaderCell)}
+                    </tr>
+                </thead>
               <tbody>{items.map(renderRow)}</tbody>
             </table>
           </div>
           <div className='px-3 pb-1 flex justify-between min-h-[2.5rem]'>
-            <div className='pt-2 pb-2'>
-              {selected.size > 0 || table.deletedRowCount === 0
+            <div className='pt-2 pb-2 flex items-center gap-4'>
+              {selectedColumns.size > 0
                 ? (
                   <IconButton
                     icon={DeleteSvg}
-                    label={`${text.delete} ${selected.size > 0 ? selectedLabel : ''}`}
+                    label={`${text.deleteColumn} ${selectedColumnsLabel}`}
                     color='text-delete'
-                    disabled={selected.size === 0}
-                    hidden={!table.deleteOption}
-                    onClick={() => handleDelete?.(Array.from(selected))}
+                    onClick={deleteSelectedColumns}
                   />
                   )
-                : (
-                  <IconButton icon={UndoSvg} label={text.undo} color='text-primary' onClick={() => handleUndo?.()} />
-                  )}
+                : selected.size > 0 || table.deletedRowCount === 0
+                  ? (
+                    <IconButton
+                      icon={DeleteSvg}
+                      label={`${text.delete} ${selected.size > 0 ? selectedLabel : ''}`}
+                      color='text-delete'
+                      disabled={selected.size === 0}
+                      hidden={!table.deleteOption}
+                      onClick={() => handleDelete?.(Array.from(selected))}
+                    />
+                    )
+                  : (
+                    <IconButton icon={UndoSvg} label={text.undo} color='text-primary' onClick={() => handleUndo?.()} />
+                    )}
+              {table.deletedColumns.length > 0 &&
+                (
+                  <IconButton
+                    icon={UndoSvg}
+                    label={text.undoColumn}
+                    color='text-primary'
+                    onClick={() => handleUndoColumn?.()}
+                  />
+                )
+              }
             </div>
             <Pagination page={page} setPage={setPage} nPages={nPages} />
           </div>
@@ -359,7 +422,7 @@ function IconButton (props: {
       }`}
       onClick={() => !disabled && props.onClick()}
     >
-      <img src={props.icon} className='w-7 h-7 ml-1 md:w-9 md:h-9 md:ml-0 -translate-x-[3px]' />
+      <img src={props.icon} className='w-4 h-4 ml-1 md:w-4 md:h-4 md:ml-0 -translate-x-[3px]' />
       {props.label}
     </div>
   )
@@ -374,6 +437,8 @@ function getTranslations (locale: string): Record<string, string> {
 }
 
 const translations = {
-  delete: new TextBundle().add('en', 'Delete').add('nl', 'Verwijder'),
-  undo: new TextBundle().add('en', 'Undo').add('nl', 'Herstel')
+  delete: new TextBundle().add('en', 'Delete').add('de', 'Löschen').add('nl', 'Verwijder'),
+  undo: new TextBundle().add('en', 'Undo row deletion').add('de', 'Zeilenlöschung rückgängig').add('nl', 'Rijverwijdering herstellen'),
+  deleteColumn: new TextBundle().add('en', 'Delete column').add('de', 'Spalte löschen').add('nl', 'Kolom verwijderen'),
+  undoColumn: new TextBundle().add('en', 'Undo column deletion').add('de', 'Spaltenlöschung rückgängig').add('nl', 'Kolomverwijdering herstellen')
 }

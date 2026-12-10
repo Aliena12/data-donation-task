@@ -30,6 +30,7 @@ export interface TableContext {
   annotations: Annotation[]
   originalBody: PropsUITableBody
   deletedRows: string[][]
+  deletedColumns: string[]
   visualizations?: any[]
   headers?: Record<string, string>
   folded: boolean

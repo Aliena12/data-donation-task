@@ -4,7 +4,21 @@ This project follows [semantic versioning](https://semver.org/) starting from v2
 Earlier releases used sequential numbering (#1-#5) matching the upstream
 [eyra/feldspar](https://github.com/eyra/feldspar) convention.
 
-## [Unreleased]
+## v3.1.0 — 2026-12-10
+
+### Added
+
+* Column deletion in consent tables: participants can select individual
+  columns via checkboxes (plus the delete button per column header) and
+  remove them before donating. Deleted columns are excluded from the
+  donated payload and the consent summary.
+
+### Changed
+
+* Consent table UI: row checkboxes resized to match column checkboxes,
+  select-all-rows checkbox removed, header alignment fixed, smaller
+  delete icons.
+* Removed the wordcloud visualization from the example platform config.
 
 ## v3.0.0 — 2026-07-16
 
