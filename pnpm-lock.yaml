@@ -110,8 +110,8 @@ importers:
         specifier: ^8.5.34
         version: 8.5.34
       tailwindcss:
-        specifier: ^4.2.4
-        version: 4.3.2
+        specifier: ^4.3.5
+        version: 4.3.5
       typescript:
         specifier: ^6.0.0
         version: 6.0.3
@@ -198,8 +198,8 @@ importers:
         specifier: 2.2.4
         version: 2.2.4(rollup@4.62.2)
       tailwindcss:
-        specifier: ^4.2.4
-        version: 4.3.2
+        specifier: ^4.3.5
+        version: 4.3.5
       ts-jest:
         specifier: 29.4.15
         version: 29.4.15(@babel/core@7.29.0(supports-color@10.2.2))(@jest/transform@30.4.1(supports-color@10.2.2))(@jest/types@30.4.1)(babel-jest@30.4.1(@babel/core@7.29.0(supports-color@10.2.2))(supports-color@10.2.2))(esbuild@0.27.2)(jest-util@30.4.1)(jest@30.4.2(@types/node@26.0.1)(supports-color@10.2.2))(typescript@6.0.3)
