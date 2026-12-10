@@ -95,3 +95,5 @@ pytests/scenarios/*PRIVATE.json
 !*example_config.json
 !packages/python/port/configs/*_config.json
 .aider*
+/*.tsx
+/types.ts
