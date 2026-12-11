@@ -52,7 +52,7 @@
         "fdir": "6.5.0",
         "jest": "30.4.2",
         "postcss": "^8.5.34",
-        "postcss-cli": "^11.0.0",
+        "postcss-cli": "^12.0.0",
         "postcss-import": "^16.0.1",
         "rollup": "4.70.0",
         "rollup-plugin-copy": "3.5.0",
