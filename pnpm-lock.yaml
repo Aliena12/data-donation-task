@@ -3648,7 +3648,7 @@ snapshots:
 
   '@babel/template@7.29.17':
     dependencies:
-      '@babel/code-frame': 7.29.20
+      '@babel/code-frame': 7.29.17
       '@babel/parser': 7.29.20
       '@babel/types': 7.29.20
 
@@ -5596,7 +5596,7 @@ snapshots:
 
   jest-message-util@30.5.1:
     dependencies:
-      '@babel/code-frame': 7.29.20
+      '@babel/code-frame': 7.29.17
       '@jest/types': 30.5.1
       '@types/stack-utils': 2.0.3
       chalk: 4.1.2
@@ -6298,7 +6298,7 @@ snapshots:
       rollup: 4.70.0
       typescript: 6.0.3
     optionalDependencies:
-      '@babel/code-frame': 7.29.20
+      '@babel/code-frame': 7.29.17
 
   rollup-plugin-peer-deps-external@2.2.4(rollup@4.70.0):
     dependencies:
