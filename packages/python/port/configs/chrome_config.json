@@ -1,0 +1,132 @@
+{
+  "platform_info": {
+    "name": "Chrome",
+    "filetypes": [
+      "json"
+    ],
+    "languages": [
+      "en",
+      "nl"
+    ],
+    "description": "Handles DDPs in English and Dutch. Both language filenames are tried automatically. These data donation flows have not been tested yet, if you find anything wrong with them report to datadonation@uu.nl and they will be fixed!",
+    "time_last_tested": "not yet implemented"
+  },
+  "tables": [
+    {
+      "id": "chrome_browser_history",
+      "title": {
+        "en": "Chrome browser history",
+        "nl": "Chrome browsergeschiedenis"
+      },
+      "description": {
+        "en": "The websites you have visited using Chrome",
+        "nl": "De websites die u heeft bezocht met Chrome"
+      },
+      "headers": {
+        "Title": {
+          "en": "Title",
+          "nl": "Titel"
+        },
+        "URL": {
+          "en": "URL",
+          "nl": "URL"
+        },
+        "Transition": {
+          "en": "Transition type",
+          "nl": "Transitietype"
+        },
+        "Date": {
+          "en": "Date",
+          "nl": "Datum"
+        }
+      },
+      "visualizations": [
+        {
+          "title": {
+            "en": "Most visited websites",
+            "nl": "Meest bezochte websites"
+          },
+          "type": "wordcloud",
+          "textColumn": "URL",
+          "tokenize": false
+        }
+      ],
+      "extractor": "browser_history_to_df",
+      "documentation": {
+        "summary": "Each row represents one page visit in the participant's Chrome browser history, including the page title, URL, transition type, and visit date.",
+        "source_file": "BrowserHistory.json, History.json, or Geschiedenis.json",
+        "columns": {
+          "Title": "Title of the visited web page.",
+          "URL": "URL of the visited web page.",
+          "Transition": "Page transition type (e.g. LINK, TYPED, RELOAD).",
+          "Date": "ISO 8601 timestamp of the visit."
+        }
+      }
+    },
+    {
+      "id": "chrome_bookmarks",
+      "title": {
+        "en": "Chrome bookmarks",
+        "nl": "Chrome bladwijzers"
+      },
+      "description": {
+        "en": "Websites you have bookmarked in Chrome",
+        "nl": "Websites die u heeft opgeslagen als bladwijzer in Chrome"
+      },
+      "headers": {
+        "Bookmark": {
+          "en": "Bookmark",
+          "nl": "Bladwijzer"
+        },
+        "URL": {
+          "en": "URL",
+          "nl": "URL"
+        }
+      },
+      "extractor": "bookmarks_to_df",
+      "documentation": {
+        "summary": "Each row represents one bookmark saved in Chrome, including the bookmark label and URL.",
+        "source_file": "Bookmarks.html",
+        "columns": {
+          "Bookmark": "Display name of the bookmarked page.",
+          "URL": "URL of the bookmarked page."
+        }
+      }
+    },
+    {
+      "id": "chrome_omnibox",
+      "title": {
+        "en": "Chrome address bar history",
+        "nl": "Chrome adresbalk geschiedenis"
+      },
+      "description": {
+        "en": "URLs you have typed directly into the Chrome address bar",
+        "nl": "URLs die u direct in de Chrome adresbalk heeft ingevoerd"
+      },
+      "headers": {
+        "Title": {
+          "en": "Title",
+          "nl": "Titel"
+        },
+        "Number of visits": {
+          "en": "Number of visits",
+          "nl": "Aantal bezoeken"
+        },
+        "URL": {
+          "en": "URL",
+          "nl": "URL"
+        }
+      },
+      "extractor": "omnibox_to_df",
+      "documentation": {
+        "summary": "Each row represents one URL the participant typed directly into the Chrome address bar, including the visit count.",
+        "source_file": "Omnibox.json or History.json",
+        "columns": {
+          "Title": "Title of the page at the typed URL.",
+          "Number of visits": "Total number of times this URL was typed.",
+          "URL": "The URL that was typed."
+        }
+      }
+    }
+  ]
+}
