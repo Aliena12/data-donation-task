@@ -236,10 +236,6 @@ packages:
     resolution: {integrity: sha512-WD4kaNmOSQGaxkOK22xRSuTBuiMmzUkyikrdDB7chb6WGJjhK+WGoKDWzZYMP7cq7/NLKLhRILEjkS04CgDSxg==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/generator@7.29.19':
-    resolution: {integrity: sha512-P2hbWVD3zUH/mqEj1AfNmyVcyWsSlTP1UyEIY9rd1fGjtapJR07DHIOvAGvDsgownmx/TUGK47MB1hbl3hIf7g==}
-    engines: {node: '>=6.9.0'}
-
   '@babel/generator@7.29.21':
     resolution: {integrity: sha512-XTvECOgxeSxxAn7QIbxC9yVz/FfQ1V3OTu/KXvPMT3oueG3BOHToGVlvRRt2FYV+dXiecxQ5Cc+MbcbQ8QKaBw==}
     engines: {node: '>=6.9.0'}
@@ -3617,14 +3613,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/generator@7.29.19':
-    dependencies:
-      '@babel/parser': 7.29.19
-      '@babel/types': 7.29.20
-      '@jridgewell/gen-mapping': 0.3.13
-      '@jridgewell/trace-mapping': 0.3.31
-      jsesc: 3.1.0
-
   '@babel/generator@7.29.21':
     dependencies:
       '@babel/parser': 7.29.21
@@ -5873,7 +5861,7 @@ snapshots:
   jest-snapshot@30.5.2(supports-color@11.0.0):
     dependencies:
       '@babel/core': 7.29.21(supports-color@11.0.0)
-      '@babel/generator': 7.29.19
+      '@babel/generator': 7.29.21
       '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.21(supports-color@11.0.0))
       '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.21(supports-color@11.0.0))
       '@babel/types': 7.29.20
