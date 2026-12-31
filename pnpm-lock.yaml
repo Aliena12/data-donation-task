@@ -3139,8 +3139,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  serialize-javascript@7.1.6:
-    resolution: {integrity: sha512-ig+UqQwIFgDLXrhdgJBMEvLQ7SwEDlIy7gOdt/7hhqzivcYAbh/VuAtImD0RjEr5UMO2/elTYnurrdMvZOWhRA==}
+  serialize-javascript@7.1.7:
+    resolution: {integrity: sha512-1UgUFZEUwMlyfcBUsxdfjTLgmoOP0WRIdmcMUbolVmy/SuL85kt1KUaz2TepFLrG+May/bOCEae8Cm8zq4RtAQ==}
     engines: {node: '>=20.0.0'}
 
   shebang-command@2.0.0:
@@ -4244,7 +4244,7 @@ snapshots:
 
   '@rollup/plugin-terser@1.1.0(rollup@5.2.1)':
     dependencies:
-      serialize-javascript: 7.1.6
+      serialize-javascript: 7.1.7
       smob: 1.6.2
       terser: 5.51.4
     optionalDependencies:
@@ -6516,7 +6516,7 @@ snapshots:
 
   semver@7.8.6: {}
 
-  serialize-javascript@7.1.6: {}
+  serialize-javascript@7.1.7: {}
 
   shebang-command@2.0.0:
     dependencies:
